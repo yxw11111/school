@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.XR;
 using System.Collections.Generic;
 
 /// <summary>
@@ -99,9 +100,66 @@ public class CampusWalkthrough : MonoBehaviour
     public bool uiMode;
     public bool Started { get { return _started; } }
 
+    [Header("Pico 左右手柄 · 总设置（键鼠操作完全保留）")]
+    [Tooltip("总开关：关闭后完全沿用键盘鼠标操作")]
+    public bool enableControllerInput = true;
+    [Tooltip("优先读取 XR 左右手柄设备(InputDevices)；未连接时自动回退到下方 InputManager 轴")]
+    public bool preferXRInputDevices = true;
+
+    [Header("Pico 左手柄参数 · 移动")]
+    public bool leftControllerEnabled = true;
+    [Tooltip("左手柄摇杆水平轴（回退用，对应 InputManager 中的轴名）")]
+    public string leftStickXAxis = "PicoLeftStickX";
+    [Tooltip("左手柄摇杆垂直轴（回退用）")]
+    public string leftStickYAxis = "PicoLeftStickY";
+    [Range(0f, 0.5f)] public float leftStickDeadzone = 0.15f;
+    public float leftStickWalkSpeed = 22f;
+    public float leftStickRunSpeed = 52f;
+    public bool invertLeftStickY = false;
+    [Tooltip("左手柄扳机轴（按住加速，回退用）")]
+    public string leftTriggerAxis = "PicoLeftTrigger";
+
+    [Header("Pico 右手柄参数 · 转向 / 按键")]
+    public bool rightControllerEnabled = true;
+    [Tooltip("右手柄摇杆水平轴（控制左右转向）")]
+    public string rightStickXAxis = "PicoRightStickX";
+    [Tooltip("右手柄摇杆垂直轴（控制抬头/低头）")]
+    public string rightStickYAxis = "PicoRightStickY";
+    [Range(0f, 0.5f)] public float rightStickDeadzone = 0.15f;
+    public float rightStickYawSpeed = 95f;
+    public float rightStickPitchSpeed = 70f;
+    public bool invertRightStickY = false;
+    [Tooltip("右手柄扳机轴（回退用）")]
+    public string rightTriggerAxis = "PicoRightTrigger";
+    [Tooltip("确认键：开始漫游 / 答题选项确认（Pico A 键）")]
+    public KeyCode controllerConfirmButton = KeyCode.JoystickButton0;
+    [Tooltip("返回键：重置回西门 / 关闭答题（Pico B 键）")]
+    public KeyCode controllerBackButton = KeyCode.JoystickButton1;
+    [Tooltip("加速键：按住加速移动（Pico 左肩键）")]
+    public KeyCode controllerRunButton = KeyCode.JoystickButton4;
+    [Tooltip("答题面板用摇杆切换选项的防抖间隔（秒）")]
+    public float controllerRepeatInterval = 0.22f;
+
+    [Header("Pico VR 界面（仅 VR 启用时生效，桌面端画面不变）")]
+    [Tooltip("VR 中自动把开始/答题 Canvas 移到头显前方，保证 Pico 内可见可点")]
+    public bool autoWorldSpaceUIInVR = true;
+    public float vrCanvasDistance = 2.6f;
+    public float vrCanvasScale = 0.0024f;
+
     private bool _started;
     private float _yaw;
     private float _pitch;
+    private int _quizHoverIndex;
+    private float _controllerNavCooldown;
+    private bool _prevXRConfirm;
+    private bool _prevXRBack;
+
+    private struct ControllerState
+    {
+        public float LeftX, LeftY, RightX, RightY;
+        public bool LeftTrigger, RightTrigger;
+        public bool ConfirmDown, BackDown, RunHeld;
+    }
 
     private class GuideSpot
     {
@@ -261,6 +319,7 @@ public class CampusWalkthrough : MonoBehaviour
     {
         ResetToWestGate();
         InitGuides();
+        SetupVRCanvasIfNeeded();
     }
 
     void InitGuides()
@@ -450,6 +509,7 @@ public class CampusWalkthrough : MonoBehaviour
             quizTitleText.text = place + " · 讲解小问答";
         }
 
+        SetupVRCanvasIfNeeded();
         quizCanvas.gameObject.SetActive(true);
         uiMode = true;
         Cursor.lockState = CursorLockMode.None;
@@ -461,6 +521,7 @@ public class CampusWalkthrough : MonoBehaviour
     {
         _quizAnswered = false;
         _quizFinished = false;
+        _quizHoverIndex = 0;
         var q = _quizQuestions[_quizIndex];
         if (quizQuestionText != null)
             quizQuestionText.text = "第 " + (_quizIndex + 1) + " / " + _quizQuestions.Count + " 题\n" + q.Question;
@@ -545,6 +606,145 @@ public class CampusWalkthrough : MonoBehaviour
             fpCamera.transform.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
     }
 
+    // ---------- Pico 左右手柄输入（参数见 Inspector；桌面端键鼠逻辑不变） ----------
+    static float ApplyDeadzone(float v, float deadzone)
+    {
+        float a = Mathf.Abs(v);
+        if (a <= deadzone) return 0f;
+        return Mathf.Clamp((v - Mathf.Sign(v) * deadzone) / Mathf.Max(0.001f, 1f - deadzone), -1f, 1f);
+    }
+
+    static bool TryReadXRNode(XRNode node, out Vector2 stick, out float trigger,
+        out bool primary, out bool secondary, out bool grip)
+    {
+        stick = Vector2.zero; trigger = 0f; primary = false; secondary = false; grip = false;
+        var dev = InputDevices.GetDeviceAtXRNode(node);
+        if (!dev.isValid) return false;
+        bool ok = false;
+        if (dev.TryGetFeatureValue(CommonUsages.primary2DAxis, out Vector2 ax)) { stick = ax; ok = true; }
+        if (dev.TryGetFeatureValue(CommonUsages.trigger, out float tr)) { trigger = tr; ok = true; }
+        if (dev.TryGetFeatureValue(CommonUsages.primaryButton, out bool pb)) { primary = pb; ok = true; }
+        if (dev.TryGetFeatureValue(CommonUsages.secondaryButton, out bool sb)) { secondary = sb; ok = true; }
+        if (dev.TryGetFeatureValue(CommonUsages.gripButton, out bool gb)) { grip = gb; ok = true; }
+        return ok;
+    }
+
+    ControllerState ReadController()
+    {
+        var c = new ControllerState();
+        if (!enableControllerInput) return c;
+
+        // 回退：从 InputManager 中配置的左右手柄轴读取（joystick 1 / 2）
+        if (leftControllerEnabled)
+        {
+            c.LeftX = ApplyDeadzone(Input.GetAxis(leftStickXAxis), leftStickDeadzone);
+            c.LeftY = ApplyDeadzone(Input.GetAxis(leftStickYAxis), leftStickDeadzone) * (invertLeftStickY ? -1f : 1f);
+            c.LeftTrigger = Input.GetAxis(leftTriggerAxis) > 0.35f;
+        }
+        if (rightControllerEnabled)
+        {
+            c.RightX = ApplyDeadzone(Input.GetAxis(rightStickXAxis), rightStickDeadzone);
+            c.RightY = ApplyDeadzone(Input.GetAxis(rightStickYAxis), rightStickDeadzone) * (invertRightStickY ? -1f : 1f);
+            c.RightTrigger = Input.GetAxis(rightTriggerAxis) > 0.35f;
+        }
+
+        // 优先：读取 XR 设备（Pico 左手柄 / 右手柄）
+        bool xrConfirm = false, xrBack = false, xrRun = false;
+        if (preferXRInputDevices)
+        {
+            if (leftControllerEnabled &&
+                TryReadXRNode(XRNode.LeftHand, out Vector2 lStick, out float lTrig,
+                    out bool lPrimary, out bool lSecondary, out bool lGrip))
+            {
+                c.LeftX = ApplyDeadzone(lStick.x, leftStickDeadzone);
+                c.LeftY = ApplyDeadzone(lStick.y, leftStickDeadzone) * (invertLeftStickY ? -1f : 1f);
+                c.LeftTrigger = c.LeftTrigger || lTrig > 0.35f || lGrip;
+                xrRun = xrRun || lPrimary;
+            }
+            if (rightControllerEnabled &&
+                TryReadXRNode(XRNode.RightHand, out Vector2 rStick, out float rTrig,
+                    out bool rPrimary, out bool rSecondary, out bool rGrip))
+            {
+                c.RightX = ApplyDeadzone(rStick.x, rightStickDeadzone);
+                c.RightY = ApplyDeadzone(rStick.y, rightStickDeadzone) * (invertRightStickY ? -1f : 1f);
+                c.RightTrigger = c.RightTrigger || rTrig > 0.35f || rGrip;
+                xrConfirm = rPrimary || rTrig > 0.75f;
+                xrBack = rSecondary;
+                xrRun = xrRun || rGrip;
+            }
+        }
+
+        c.ConfirmDown = Input.GetKeyDown(controllerConfirmButton) || (xrConfirm && !_prevXRConfirm);
+        c.BackDown = Input.GetKeyDown(controllerBackButton) || (xrBack && !_prevXRBack);
+        c.RunHeld = Input.GetKey(controllerRunButton) || c.LeftTrigger || c.RightTrigger || xrRun;
+        _prevXRConfirm = xrConfirm;
+        _prevXRBack = xrBack;
+        return c;
+    }
+
+    /// <summary>手柄操作开始界面与答题面板（不需要改 UI 布局，键鼠点击仍可用）</summary>
+    void HandleControllerUI(ControllerState c)
+    {
+        if (!enableControllerInput) return;
+        if (!_started)
+        {
+            if (c.ConfirmDown && startCanvas != null && startCanvas.gameObject.activeSelf)
+                StartWalkthrough();
+            return;
+        }
+        if (!uiMode || quizCanvas == null || !quizCanvas.gameObject.activeSelf) return;
+
+        _controllerNavCooldown -= Time.deltaTime;
+        int optCount = _quizQuestions.Count > _quizIndex ? _quizQuestions[_quizIndex].Options.Length : 0;
+        if (optCount <= 0) return;
+        _quizHoverIndex = Mathf.Clamp(_quizHoverIndex, 0, optCount - 1);
+
+        if (!_quizAnswered && _controllerNavCooldown <= 0f)
+        {
+            float nav = Mathf.Abs(c.RightX) > 0.6f ? c.RightX : c.LeftX;
+            if (Mathf.Abs(nav) > 0.6f)
+            {
+                _quizHoverIndex = (_quizHoverIndex + (nav > 0f ? 1 : optCount - 1)) % optCount;
+                _controllerNavCooldown = controllerRepeatInterval;
+            }
+        }
+        if (!_quizAnswered && quizOptionButtons != null)
+        {
+            for (int i = 0; i < quizOptionButtons.Length; i++)
+            {
+                var img = quizOptionButtons[i] != null ? quizOptionButtons[i].GetComponent<Image>() : null;
+                if (img != null) img.color = i == _quizHoverIndex
+                    ? new Color(0.78f, 0.88f, 1f, 1f)
+                    : new Color(0.94f, 0.95f, 0.97f, 1f);
+            }
+        }
+        if (c.ConfirmDown)
+        {
+            if (!_quizAnswered) OnQuizOption(_quizHoverIndex);
+            else if (quizNextButton != null && quizNextButton.gameObject.activeSelf) OnQuizNext();
+        }
+        if (c.BackDown) CloseQuiz();
+    }
+
+    /// <summary>仅在 VR 已启用时把 Canvas 放到头显前方，保证 Pico 内能看到开始与答题界面；桌面端完全不变</summary>
+    void SetupVRCanvasIfNeeded()
+    {
+        if (!autoWorldSpaceUIInVR || !XRSettings.enabled || fpCamera == null) return;
+        Canvas[] canvases = { startCanvas, hudCanvas, quizCanvas };
+        foreach (var c in canvases)
+        {
+            if (c == null || c.renderMode == RenderMode.WorldSpace) continue;
+            c.renderMode = RenderMode.WorldSpace;
+            c.worldCamera = fpCamera;
+            c.transform.SetParent(fpCamera.transform, false);
+            c.transform.localPosition = new Vector3(0f, 0f, vrCanvasDistance);
+            c.transform.localRotation = Quaternion.identity;
+            c.transform.localScale = Vector3.one * vrCanvasScale;
+            var scaler = c.GetComponent<CanvasScaler>();
+            if (scaler != null) scaler.enabled = false;
+        }
+    }
+
     public void StartWalkthrough()
     {
         if (_started) return;
@@ -553,6 +753,7 @@ public class CampusWalkthrough : MonoBehaviour
         if (hudCanvas != null) hudCanvas.gameObject.SetActive(true);
         if (overheadCamera != null) overheadCamera.gameObject.SetActive(false);
         if (fpCamera != null) fpCamera.gameObject.SetActive(true);
+        SetupVRCanvasIfNeeded();
         ResetToWestGate();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -560,6 +761,8 @@ public class CampusWalkthrough : MonoBehaviour
 
     void Update()
     {
+        var ctrl = ReadController();
+        HandleControllerUI(ctrl);
         if (!_started || uiMode || fpCamera == null) return;
 
         CheckGuides();      // 站上操场/校史馆/图书馆各层白色圆点自动语音播报
@@ -575,9 +778,9 @@ public class CampusWalkthrough : MonoBehaviour
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
-        if (Input.GetKeyDown(KeyCode.R)) ResetToWestGate();
+        if (Input.GetKeyDown(KeyCode.R) || ctrl.BackDown) ResetToWestGate();
 
-        // 转向：鼠标 + Q/E + 左右方向键
+        // 转向：鼠标 + Q/E + 左右方向键 + 右手柄摇杆
         if (Cursor.lockState == CursorLockMode.Locked)
         {
             _yaw += Input.GetAxis("Mouse X") * MouseSens;
@@ -587,19 +790,33 @@ public class CampusWalkthrough : MonoBehaviour
         if (Input.GetKey(KeyCode.E)) _yaw += KeyTurnSpeed * Time.deltaTime;
         if (Input.GetKey(KeyCode.LeftArrow)) _yaw -= KeyTurnSpeed * Time.deltaTime;
         if (Input.GetKey(KeyCode.RightArrow)) _yaw += KeyTurnSpeed * Time.deltaTime;
+        if (rightControllerEnabled)
+        {
+            _yaw += ctrl.RightX * rightStickYawSpeed * Time.deltaTime;
+            _pitch -= ctrl.RightY * rightStickPitchSpeed * Time.deltaTime;
+        }
         _pitch = Mathf.Clamp(_pitch, -65f, 65f);
         ApplyLook();
 
-        // 移动：W/S 前后，A/D 左右，上下方向键前后
+        // 移动：W/S 前后，A/D 左右，上下方向键前后，左手柄摇杆
         float f = 0f, s = 0f;
         if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) f += 1f;
         if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) f -= 1f;
         if (Input.GetKey(KeyCode.D)) s += 1f;
         if (Input.GetKey(KeyCode.A)) s -= 1f;
+        if (leftControllerEnabled)
+        {
+            f += ctrl.LeftY;
+            s += ctrl.LeftX;
+        }
+        float inputMag = Mathf.Sqrt(f * f + s * s);
+        if (inputMag > 1f) { f /= inputMag; s /= inputMag; }
         if (f == 0f && s == 0f) return;
 
-        float speed = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+        float keyboardSpeed = (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
             ? RunSpeed : WalkSpeed;
+        float controllerSpeed = ctrl.RunHeld ? leftStickRunSpeed : leftStickWalkSpeed;
+        float speed = Mathf.Max(keyboardSpeed, controllerSpeed);
         Vector3 forward = new Vector3(Mathf.Sin(_yaw * Mathf.Deg2Rad), 0f, Mathf.Cos(_yaw * Mathf.Deg2Rad));
         Vector3 right = new Vector3(forward.z, 0f, -forward.x);
         Vector3 dir = (forward * f + right * s).normalized;

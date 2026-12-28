@@ -1,0 +1,7 @@
+Packages\com.bytedance.pico.xr\Enterprise\Scripts\Plugin\PXR_EnterprisePlugin.cs(1457,17): warning CS0219: The variable 'sensorFrameIndex' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Enterprise\Scripts\Plugin\PXR_EnterprisePlugin.cs(2067,22): warning CS0219: The variable 'value' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Enterprise\Scripts\Plugin\PXR_EnterprisePlugin.cs(2111,20): warning CS0219: The variable 'value' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Enterprise\Scripts\Plugin\PXR_EnterprisePlugin.cs(2917,22): warning CS0219: The variable 'value' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Enterprise\Scripts\Plugin\PXR_EnterprisePlugin.cs(3177,17): warning CS0219: The variable 'sensorFrameIndex' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Enterprise\Scripts\Plugin\PXR_EnterprisePlugin.cs(35,29): warning CS0414: The field 'PXR_EnterprisePlugin.camOpened' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Enterprise\Scripts\Plugin\PXR_EnterprisePlugin.cs(38,37): warning CS0414: The field 'PXR_EnterprisePlugin.distortionFrameItemExt' is assigned but its value is never used

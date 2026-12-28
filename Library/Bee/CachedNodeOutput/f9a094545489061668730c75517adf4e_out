@@ -1,0 +1,39 @@
+Packages\com.bytedance.pico.xr\Runtime\InputSystem\DeviceLayouts.cs(112,34): warning CS0109: The member 'PXR_HMD.eyeGazeIsTracked' does not hide an accessible member. The new keyword is not required.
+Packages\com.bytedance.pico.xr\Runtime\InputSystem\DeviceLayouts.cs(115,35): warning CS0109: The member 'PXR_HMD.eyeGazeTrackingState' does not hide an accessible member. The new keyword is not required.
+Packages\com.bytedance.pico.xr\Runtime\InputSystem\DeviceLayouts.cs(118,35): warning CS0109: The member 'PXR_HMD.eyeGazePosition' does not hide an accessible member. The new keyword is not required.
+Packages\com.bytedance.pico.xr\Runtime\InputSystem\DeviceLayouts.cs(121,38): warning CS0109: The member 'PXR_HMD.eyeGazeRotation' does not hide an accessible member. The new keyword is not required.
+Packages\com.bytedance.pico.xr\Runtime\InputSystem\DeviceLayouts.cs(241,35): warning CS0109: The member 'PXR_Controller.gripSurfacePosition' does not hide an accessible member. The new keyword is not required.
+Packages\com.bytedance.pico.xr\Runtime\InputSystem\DeviceLayouts.cs(244,38): warning CS0109: The member 'PXR_Controller.gripSurfaceRotation' does not hide an accessible member. The new keyword is not required.
+Packages\com.bytedance.pico.xr\Runtime\Scripts\SecureMR\Component\Operator\PXR_SecureMROperand.cs(10,23): warning CS0108: 'PXR_SecureMROperand.name' hides inherited member 'Object.name'. Use the new keyword if hiding was intended.
+Packages\com.bytedance.pico.xr\Runtime\Scripts\SecureMR\Component\Operator\PXR_SecureMRResult.cs(10,23): warning CS0108: 'PXR_SecureMRResult.name' hides inherited member 'Object.name'. Use the new keyword if hiding was intended.
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Plugin.cs(2303,19): warning CS0660: 'PxrExtent2Di' defines operator == or operator != but does not override Object.Equals(object o)
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Plugin.cs(2303,19): warning CS0661: 'PxrExtent2Di' defines operator == or operator != but does not override Object.GetHashCode()
+Packages\com.bytedance.pico.xr\Runtime\Scripts\Utils\LitJson\JsonWriter.cs(387,21): warning CS3021: 'JsonWriter.Write(ulong)' does not need a CLSCompliant attribute because the assembly does not have a CLSCompliant attribute
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Loader.cs(786,18): warning CS0219: The variable 'imageTrackingDeinitialized' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Plugin.cs(5268,21): warning CS0219: The variable 'Count' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Plugin.cs(5320,23): warning CS0219: The variable 'Count' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(174,36): warning CS0067: The event 'PXR_Manager.DynamicObjectDataUpdated' is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(172,36): warning CS0067: The event 'PXR_Manager.LightEstimationUpdated' is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(168,36): warning CS0067: The event 'PXR_Manager.SpatialAnchorDataUpdated' is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(166,75): warning CS0067: The event 'PXR_Manager.SenseDataProviderStateChanged' is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(170,36): warning CS0067: The event 'PXR_Manager.SceneAnchorDataUpdated' is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(173,36): warning CS0067: The event 'PXR_Manager.SemiAutoCaptureDataUpdated' is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(171,56): warning CS0067: The event 'PXR_Manager.PlaneDetectionDataUpdated' is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(165,68): warning CS0067: The event 'PXR_Manager.AutoRoomCaptureUpdated' is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(164,68): warning CS0067: The event 'PXR_Manager.SpatialMapSizeLimited' is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(176,65): warning CS0067: The event 'PXR_Manager.KeyboardPassthroughStateChanged' is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(167,43): warning CS0067: The event 'PXR_Manager.SenseDataUpdated' is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(175,64): warning CS0067: The event 'PXR_Manager.DynamicObjectTrackingDataUpdated' is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(200,14): warning CS0414: The field 'PXR_Manager.isURP' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(97,29): warning CS0414: The field 'PXR_Manager.initMRCSucceed' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(113,31): warning CS0414: The field 'PXR_Manager.layerParam' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Loader.cs(1040,29): warning CS0414: The field 'PXR_Loader._isSessionActive' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(140,22): warning CS0414: The field 'PXR_Manager.isNeedResume' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(111,22): warning CS0414: The field 'PXR_Manager.mrcCamObjActived' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(96,29): warning CS0414: The field 'PXR_Manager.mrcXmlCamData' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Plugin.cs(2336,28): warning CS0414: The field 'PXR_Plugin.PXR_API_Version' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Plugin.cs(3432,33): warning CS0414: The field 'PXR_Plugin.System.isInitAudio' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\Controller\PXR_ControllerWithHandAnimator.cs(80,33): warning CS0414: The field 'PXR_ControllerWithHandAnimator.pico_Press_LayerName' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(105,22): warning CS0414: The field 'PXR_Manager.createMRCOverlaySucceed' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\Controller\PXR_ControllerWithHandAnimator.cs(74,33): warning CS0414: The field 'PXR_ControllerWithHandAnimator.menu_Press_LayerName' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Runtime\Scripts\PXR_Manager.cs(107,24): warning CS0414: The field 'PXR_Manager.imageCounts' is assigned but its value is never used

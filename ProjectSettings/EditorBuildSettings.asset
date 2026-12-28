@@ -8,4 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Campus.unity
     guid: 6afcb270f7eec7a4b91ccf0171c6f2fb
-  m_configObjects: {}
+  m_configObjects:
+    Unity.XR.PICO.LivePreview.Settings: {fileID: 11400000, guid: 51163677965492d448716dcfd85c686f, type: 2}
+    Unity.XR.PXR.Settings: {fileID: 11400000, guid: 4b2d5901141f8d146af8dd3f57fa284b, type: 2}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 0b8c3d0d454df824cb28763fc1a4443a, type: 2}

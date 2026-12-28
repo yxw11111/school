@@ -1,0 +1,2 @@
+D:\本科1\元宇宙\PICO-Unity-Integration-SDK-release_2.5.0\PICO-Unity-Integration-SDK-release_2.5.0\Platform\Samples\SimpleDemo.cs(30,66): warning CS0618: 'Message.GetError()' is obsolete: 'Use Error instead'
+D:\本科1\元宇宙\PICO-Unity-Integration-SDK-release_2.5.0\PICO-Unity-Integration-SDK-release_2.5.0\Platform\Samples\SimpleDemo.cs(30,94): warning CS0618: 'Message.GetError()' is obsolete: 'Use Error instead'

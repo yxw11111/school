@@ -1,0 +1,21 @@
+{
+
+"Instructions Readme": "1) Open Chrome or Edge, 2) go to chrome://tracing, 3) click Load, 4) navigate to this file.",
+"processInfo": {
+    
+},
+
+"traceEvents":[
+{ "pid": 16624, "tid": -1, "ph": "M", "name": "process_name", "args": { "name": "Unity" } },
+{ "pid": 16624, "tid": -1, "ph": "M", "name": "process_sort_index", "args": { "sort_index": "-100" } },
+{ "pid": 16624, "tid": 1, "ph": "M", "name": "thread_name", "args": { "name": "" } },
+{ "pid": 16624, "tid": 1, "ts": 1798459507153547, "dur": 1575278, "ph": "X", "name": "Build player", "args": {} },
+{ "pid": 16624, "tid": 1, "ts": 1798459507161727, "dur": 59666, "ph": "X", "name": "Preprocess Player", "args": {} },
+{ "pid": 16624, "tid": 1, "ts": 1798459507512642, "dur": 1048555, "ph": "X", "name": "Prepare For Build", "args": {} },
+{ "pid": 16624, "tid": 1, "ts": 1798459508730024, "dur": 9, "ph": "X", "name": "ChromeTraceHeader", "args": {} },
+{ "pid": 16624, "tid": 1, "ts": 1798459508730052, "dur": 17, "ph": "X", "name": "", "args": {} },
+{ "pid": 16624, "tid": 1, "ts": 1798459508730036, "dur": 51, "ph": "X", "name": "Write chrome-trace events", "args": {} },
+{}
+
+]
+}

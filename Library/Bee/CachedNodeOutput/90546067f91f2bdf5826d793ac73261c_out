@@ -1,0 +1,2 @@
+Packages\com.bytedance.pico.xr\Platform\Samples\SimpleDemo.cs(32,66): warning CS0618: 'Message.GetError()' is obsolete: 'Use Error instead'
+Packages\com.bytedance.pico.xr\Platform\Samples\SimpleDemo.cs(32,94): warning CS0618: 'Message.GetError()' is obsolete: 'Use Error instead'

@@ -1,0 +1,6 @@
+Packages\com.bytedance.pico.xr\Editor\PXR_PortalEditor.cs(24,7): warning CS0105: The using directive for 'System.Collections.Generic' appeared previously in this namespace
+Packages\com.bytedance.pico.xr\Editor\PXR_Utils.cs(41,7): warning CS0105: The using directive for 'Unity.XR.CoreUtils.Capabilities.Editor' appeared previously in this namespace
+Packages\com.bytedance.pico.xr\Editor\PXR_BuildProcessor.cs(67,19): warning CS0219: The variable 'isPxrOpenXRFeatureEnabled' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Editor\PXR_BuildProcessor.cs(68,19): warning CS0219: The variable 'isPxrOpenXRExtensionsEnabled' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Editor\PXR_EditorStyles.cs(31,26): warning CS0414: The field 'PXR_EditorStyles._contentArea' is assigned but its value is never used
+Packages\com.bytedance.pico.xr\Editor\PXR_SettingsEditor.cs(57,29): warning CS0414: The field 'PXR_SettingsEditor.hasSpatialAdapterAllUninstalled' is assigned but its value is never used
